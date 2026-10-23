@@ -142,7 +142,7 @@ AC_CACHE_CHECK([for __attribute__((visibility("hidden")))],
 AS_ECHO
 AS_ECHO "Checking for boost libraries:"
 
-AX_BOOST_BASE([1.58])
+AX_BOOST_BASE([1.66])
 
 AC_ARG_WITH(
   [cxx-standard],
@@ -188,9 +188,30 @@ else
   fi
 fi
 
-AX_BOOST_SYSTEM()
-AS_IF([test -z "$BOOST_SYSTEM_LIB"],
-      [AC_MSG_ERROR(Boost.System library not found. Try using --with-boost-system=lib)])
+dnl Boost.System is header-only since 1.69 and its stub library was removed
+dnl in 1.89. Only look for a library to link against with older versions.
+AC_MSG_CHECKING([whether Boost.System is header-only])
+AC_LANG_PUSH([C++])
+boost_system_save_CPPFLAGS="$CPPFLAGS"
+CPPFLAGS="$BOOST_CPPFLAGS $CPPFLAGS"
+AC_COMPILE_IFELSE([AC_LANG_PROGRAM([[
+#include <boost/version.hpp>
+#if BOOST_VERSION < 108900
+#error Boost.System has a library
+#endif
+]], [[]])],
+  [boost_system_header_only=yes],
+  [boost_system_header_only=no])
+CPPFLAGS="$boost_system_save_CPPFLAGS"
+AC_LANG_POP([C++])
+AC_MSG_RESULT([$boost_system_header_only])
+
+AS_IF([test "x$boost_system_header_only" = "xno"], [
+  AX_BOOST_SYSTEM()
+  AS_IF([test -z "$BOOST_SYSTEM_LIB"],
+        [AC_MSG_ERROR(Boost.System library not found. Try using --with-boost-system=lib)])
+])
+AC_SUBST([BOOST_SYSTEM_LIB])
 
 CPPFLAGS="$BOOST_CPPFLAGS $CPPFLAGS"
 LDFLAGS="$BOOST_LDFLAGS $LDFLAGS"

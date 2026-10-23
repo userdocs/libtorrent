@@ -1,3 +1,6 @@
+	* add support for boost 1.87 and later, and OpenSSL 4.0
+	* requires boost >= 1.66 to build (1.69 when building with b2)
+
 1.2.20 released
 
 	* validate add_torrent_params::save_path at run-time
