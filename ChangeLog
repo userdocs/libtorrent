@@ -1,5 +1,7 @@
 	* add support for boost 1.87 and later, and OpenSSL 4.0
 	* requires boost >= 1.66 to build (1.69 when building with b2)
+	* fix SSL torrent certificate name check to require an exact match, not a prefix
+	* fix memory leak when verifying SSL torrent peer certificates
 
 1.2.20 released
 
