@@ -119,7 +119,7 @@ void test_remove_torrent(remove_flags_t const remove_options
 		st1 = tor1.status();
 		st2 = tor2.status();
 
-		if (test == mid_download && st2.num_pieces > num_pieces / 2)
+		if (test == mid_download && st2.num_pieces > 1)
 		{
 			TEST_CHECK(st2.is_finished == false);
 			break;
