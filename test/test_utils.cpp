@@ -32,7 +32,8 @@ POSSIBILITY OF SUCH DAMAGE.
 
 #include "test_utils.hpp"
 #include "libtorrent/time.hpp"
-#include "libtorrent/random.hpp"
+
+#include <random>
 
 namespace libtorrent
 {
@@ -54,7 +55,10 @@ namespace libtorrent
 
 	std::string test_listen_interface()
 	{
-		static int port = random(10000) + 10000;
+		// don't use libtorrent's random number generator here. The test runner
+		// seeds it with the same value in every test, so every test executable
+		// would pick the same ports, and collide when tests run in parallel
+		static int port = int(std::random_device()() % 10000) + 10000;
 		char ret[200];
 		std::snprintf(ret, sizeof(ret), "0.0.0.0:%d", port);
 		++port;

@@ -112,9 +112,9 @@ int main(int argc, char* argv[])
 	deadline_timer timer(ios);
 
 	auto const tcp_map = natpmp_handler->add_mapping(portmap_protocol::tcp
-		, atoi(argv[1]), tcp::endpoint({}, aux::numeric_cast<std::uint16_t>(atoi(argv[1]))));
+		, atoi(argv[1]), tcp::endpoint({}, aux::numeric_cast<std::uint16_t>(atoi(argv[1]))), it->name);
 	natpmp_handler->add_mapping(portmap_protocol::udp, atoi(argv[2])
-		, tcp::endpoint({}, aux::numeric_cast<std::uint16_t>(atoi(argv[2]))));
+		, tcp::endpoint({}, aux::numeric_cast<std::uint16_t>(atoi(argv[2]))), it->name);
 
 	timer.expires_after(seconds(2));
 	timer.async_wait([&] (error_code const&) { ios.io_service::stop(); });
