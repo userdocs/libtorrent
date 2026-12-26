@@ -314,6 +314,15 @@ constexpr disk_job_flags_t disk_interface::cache_hit;
 		// defensive programming measure
 		m_generic_threads.abort(wait);
 		m_hash_threads.abort(wait);
+
+		// the pools notify the job condition variables without holding
+		// m_job_mutex, so a disk thread that checked should_exit() just before
+		// the abort may have missed that wake-up and be waiting forever (keeping
+		// the io_service running). Holding m_job_mutex here guarantees any such
+		// thread is now waiting, and will see this notification
+		l.lock();
+		m_generic_io_jobs.m_job_cond.notify_all();
+		m_hash_io_jobs.m_job_cond.notify_all();
 	}
 
 	void disk_io_thread::reclaim_blocks(span<aux::block_cache_reference> refs)
