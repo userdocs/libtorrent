@@ -2,6 +2,7 @@
 	* requires boost >= 1.66 to build (1.69 when building with b2)
 	* fix SSL torrent certificate name check to require an exact match, not a prefix
 	* fix memory leak when verifying SSL torrent peer certificates
+	* fix intermittent hang in session destructor when a disk thread missed the shutdown wake-up
 
 1.2.20 released
 
