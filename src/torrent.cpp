@@ -98,6 +98,7 @@ POSSIBILITY OF SUCH DAMAGE.
 // TODO: factor out cache_status to its own header
 #include "libtorrent/disk_io_thread.hpp" // for cache_status
 #include "libtorrent/aux_/numeric_cast.hpp"
+#include "libtorrent/aux_/scope_end.hpp"
 #include "libtorrent/aux_/path.hpp"
 #include "libtorrent/aux_/generate_peer_id.hpp"
 
@@ -1622,6 +1623,8 @@ bool is_downloading_state(int const st)
 		// Go through the alternate names in the certificate looking for matching DNS entries
 		auto* gens = static_cast<GENERAL_NAMES*>(
 			X509_get_ext_d2i(cert, NID_subject_alt_name, nullptr, nullptr));
+		// X509_get_ext_d2i() returns a decoded copy, owned by the caller
+		auto free_gens = aux::scope_end([gens] { GENERAL_NAMES_free(gens); });
 
 #ifndef TORRENT_DISABLE_LOGGING
 		std::string names;
@@ -1647,8 +1650,8 @@ bool is_downloading_state(int const st)
 			if (i > 1) names += " | n: ";
 			names.append(torrent_name, name_length);
 #endif
-			if (std::strncmp(torrent_name, "*", name_length) == 0
-				|| std::strncmp(torrent_name, m_torrent_file->name().c_str(), name_length) == 0)
+			if (string_view(torrent_name, name_length) == "*"_sv
+				|| string_view(torrent_name, name_length) == string_view(m_torrent_file->name()))
 			{
 #ifndef TORRENT_DISABLE_LOGGING
 				match = true;
@@ -1699,8 +1702,8 @@ bool is_downloading_state(int const st)
 			names.append(torrent_name, name_length);
 #endif
 
-			if (std::strncmp(torrent_name, "*", name_length) == 0
-				|| std::strncmp(torrent_name, m_torrent_file->name().c_str(), name_length) == 0)
+			if (string_view(torrent_name, name_length) == "*"_sv
+				|| string_view(torrent_name, name_length) == string_view(m_torrent_file->name()))
 			{
 #ifdef TORRENT_DISABLE_LOGGING
 				return true;
