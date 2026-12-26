@@ -165,14 +165,15 @@ elif test "x${ARG_CXX_STANDARD}" != "xdefault" -a "${ARG_CXX_STANDARD}" -lt "11"
   ARG_CXX_STANDARD="11"
   AX_CXX_COMPILE_STDCXX_11([noext], [mandatory])
 elif test "x${ARG_CXX_STANDARD}" != "xdefault" -a "${ARG_CXX_STANDARD}" -gt "17" ; then
-  dnl force 11 if user specified out of bounds, regardless of compiler default
-  ARG_CXX_STANDARD="11"
-  AX_CXX_COMPILE_STDCXX_11([noext], [mandatory])
+  dnl AX_CXX_COMPILE_STDCXX only knows about 11, 14 and 17. Use the highest
+  dnl one of those, rather than falling all the way back to 11
+  ARG_CXX_STANDARD="17"
+  AX_CXX_COMPILE_STDCXX(17, [noext], [mandatory])
 else
   dnl nothing specified so use compiler default
 
   echo '#include <iostream>' > cpp_standard.cpp
-  echo 'using std::cout; using std::endl; int main() { switch (__cplusplus) { case 201103L: cout << 11 << endl; break; case 201402L: cout << 14 << endl; break; case 201703L: cout << 17 << endl; break; default: cout << 1 << endl; } }' >> cpp_standard.cpp
+  echo 'using std::cout; using std::endl; int main() { switch (__cplusplus) { case 201103L: cout << 11 << endl; break; case 201402L: cout << 14 << endl; break; case 201703L: cout << 17 << endl; break; default: cout << (__cplusplus > 201703L ? 17 : 1) << endl; } }' >> cpp_standard.cpp
   ${CXX} cpp_standard.cpp -o cpp_standard
   DEFAULT_CXX_STANDARD=`./cpp_standard`
   echo $DEFAULT_CXX_STANDARD

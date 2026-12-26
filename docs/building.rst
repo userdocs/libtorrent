@@ -439,10 +439,13 @@ and ``cd`` there::
 
 Run ``cmake`` in the build directory, like this::
 
-	cmake -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_STANDARD=11 -G Ninja ..
+	cmake -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_STANDARD=14 -G Ninja ..
 
 The ``CMAKE_CXX_STANDARD`` has to be at least 11, but you may want to raise it
 to ``14`` or ``17`` if your project use a newer version of the C++ standard.
+Recent versions of boost no longer support C++11 in Boost.Multiprecision,
+which libtorrent uses for protocol encryption. With those, at least ``14`` is
+required unless encryption is disabled.
 
 .. warning::
 
